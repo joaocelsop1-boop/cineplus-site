@@ -119,7 +119,7 @@ $total=array_sum($services); $save=max(0,($total-$minMonthly)*12); ?>
 <section class="pad"><div class="wrap">
   <h2 class="title">Comece em <span class="neon">2 minutos</span></h2>
   <div class="grid g3 steps" style="margin-top:48px">
-    <?php foreach ([['📝','Responda o quiz','4 perguntas rápidas e descobrimos seu plano ideal.'],['💬','Pague via Pix','Crie sua conta no app e pague com Pix.'],['▶️','Dê o play','Acesso liberado após a confirmação do pagamento.']] as $i=>$st): ?>
+    <?php foreach ([['📝','Responda o quiz','3 perguntas rápidas e descobrimos seu plano ideal.'],['💬','Pague via Pix','Crie sua conta no app e pague com Pix.'],['▶️','Dê o play','Acesso liberado após a confirmação do pagamento.']] as $i=>$st): ?>
     <div class="card center"><div class="sic"><?= $st[0] ?><span><?= $i+1 ?></span></div><h3 style="font-size:32px;margin-top:18px"><?= $st[1] ?></h3><p class="muted"><?= $st[2] ?></p></div>
     <?php endforeach; ?>
   </div>
@@ -129,8 +129,8 @@ $total=array_sum($services); $save=max(0,($total-$minMonthly)*12); ?>
 <section id="quiz" class="pad" style="padding-left:20px;padding-right:20px">
   <div class="quiz card">
     <div id="qhead">
-      <div class="bars"><div></div><div></div><div></div><div></div></div>
-      <p class="label" style="color:var(--cyan)">Passo <span id="qn">1</span> de 4</p>
+      <div class="bars"><div></div><div></div><div></div></div>
+      <p class="label" style="color:var(--cyan)">Passo <span id="qn">1</span> de 3</p>
       <h2 class="step-title" id="qtitle"></h2>
     </div>
     <div data-step="0" class="opts">
@@ -152,26 +152,6 @@ $total=array_sum($services); $save=max(0,($total-$minMonthly)*12); ?>
         <button class="opt" data-int="Infantil"><i>🧸</i>Infantil</button>
       </div>
       <button class="btn btn-neon btn-xl" style="width:100%;margin-top:24px" id="toPlan">Ver meu plano →</button>
-    </div>
-    <form data-step="3" class="hidden" id="leadForm" style="margin-top:24px">
-      <div class="card glow-m" style="background:var(--bg);padding:20px">
-        <p class="label" style="color:var(--magenta)">Recomendado pra você</p>
-        <p class="display" style="font-size:38px" id="recName"></p>
-        <p style="font-size:18px" id="recPrice"></p>
-      </div>
-      <input class="input" id="fName" placeholder="Seu nome" maxlength="100" required>
-      <input class="input" id="fPhone" placeholder="WhatsApp com DDD" inputmode="tel" maxlength="20" required>
-      <p class="err hidden" id="fErr"></p>
-      <button type="submit" class="btn btn-neon btn-xl" style="width:100%;margin-top:16px" id="fBtn">Assinar agora</button>
-    </form>
-    <div data-step="4" class="hidden" style="text-align:center;padding:24px 0">
-      <div style="font-size:48px">✅</div>
-      <h2 style="font-size:48px;margin-top:12px">Pronto, <span id="doneName"></span>!</h2>
-      <p class="muted" style="margin-top:8px">Seu contato foi salvo. Você será levado para criar sua conta no app e pagar via Pix.</p>
-      <p class="muted" style="margin-top:4px" id="doneCount"></p>
-      <a class="btn btn-neon btn-xl" style="margin-top:24px" id="doneApp" href="#">Criar minha conta e pagar →</a>
-      <p class="muted" style="margin-top:16px;font-size:14px">Prefere falar com a gente primeiro?</p>
-      <a class="btn btn-sec btn-xl" style="margin-top:8px" id="doneWa" target="_blank" rel="noreferrer">💬 Abrir WhatsApp</a>
     </div>
     <button class="back hidden" id="back">← Voltar</button>
   </div>
@@ -231,55 +211,26 @@ $total=array_sum($services); $save=max(0,($total-$minMonthly)*12); ?>
 </a>
 
 <script>
-const BRAND = <?= json_encode($brand) ?>;
 const APP_URL = <?= json_encode($appUrl) ?>;
-const WA = <?= json_encode(only_digits($s['whatsapp'] ?? '')) ?>;
 const PLANS = <?= json_encode($plansJs) ?>;
-const TITLES = ['Onde você vai assistir?','Quantas pessoas vão usar?','O que você mais curte?','Seu plano está pronto!'];
-const st = {step:0, device:'', people:'', n:1, interests:[], name:''};
+const TITLES = ['Onde você vai assistir?','Quantas pessoas vão usar?','O que você mais curte?'];
+const st = {step:0, device:'', people:'', n:1, interests:[]};
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
-const fmt = n => n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-const waLink = m => 'https://wa.me/' + WA + '?text=' + encodeURIComponent(m);
 function plan(){ const s=[...PLANS].sort((a,b)=>a.price-b.price); return s.find(p=>p.highlight) || s[Math.floor(s.length/2)] || s[0]; }
 function appLink(p){ return APP_URL + '/login?plano=' + encodeURIComponent(p ? p.name : ''); }
 function go(n){
   st.step=n;
   $$('[data-step]').forEach(el=>el.classList.toggle('hidden', +el.dataset.step!==n));
-  $('#qhead').classList.toggle('hidden', n===4);
-  $('#back').classList.toggle('hidden', n===0||n===4);
-  if(n<4){ $('#qn').textContent=n+1; $('#qtitle').textContent=TITLES[n]; $$('.bars div').forEach((b,i)=>b.classList.toggle('on',i<=n)); }
-  if(n===3){ const p=plan(); if(p){ $('#recName').textContent=p.name+' · '+p.screens+(p.screens>1?' telas':' tela'); $('#recPrice').innerHTML='R$ '+fmt(p.price)+'<span class="muted">/'+p.period+'</span>'; } }
+  $('#back').classList.toggle('hidden', n===0);
+  $('#qn').textContent=n+1; $('#qtitle').textContent=TITLES[n]; $$('.bars div').forEach((b,i)=>b.classList.toggle('on',i<=n));
 }
 $$('[data-dev]').forEach(b=>b.onclick=()=>{ $$('[data-dev]').forEach(x=>x.classList.remove('on')); b.classList.add('on'); st.device=b.dataset.dev; go(1); });
 $$('[data-people]').forEach(b=>b.onclick=()=>{ $$('[data-people]').forEach(x=>x.classList.remove('on')); b.classList.add('on'); st.people=b.dataset.people; st.n=+b.dataset.n; go(2); });
 $$('[data-int]').forEach(b=>b.onclick=()=>{ const v=b.dataset.int; const i=st.interests.indexOf(v); i>=0?st.interests.splice(i,1):st.interests.push(v); b.classList.toggle('on'); });
-$('#toPlan').onclick=()=>go(3);
+// Sem formulário no site: o cliente preenche tudo no app, uma só vez.
+// "Ver meu plano" vai direto para o cadastro no app com o plano escolhido.
+$('#toPlan').onclick=()=>{ window.location.href = appLink(plan()); };
 $('#back').onclick=()=>go(st.step-1);
-$('#leadForm').onsubmit=async e=>{
-  e.preventDefault();
-  const name=$('#fName').value.trim(), digits=$('#fPhone').value.replace(/\D/g,''), err=$('#fErr');
-  err.classList.add('hidden');
-  const fail=m=>{err.textContent=m;err.classList.remove('hidden');};
-  if(name.length<2) return fail('Digite seu nome');
-  if(digits.length<10||digits.length>13) return fail('Digite seu WhatsApp com DDD');
-  const p=plan(), btn=$('#fBtn'); btn.disabled=true; btn.textContent='Enviando...';
-  try{
-    const r=await fetch('api/lead.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,whatsapp:digits,device:st.device,people:st.people,interests:st.interests.join(', '),plan_name:p?p.name:null})});
-    const j=await r.json();
-    if(!j.ok) throw new Error(j.error||'');
-  }catch(x){ btn.disabled=false; btn.textContent='Assinar agora'; return fail(x.message||'Não foi possível enviar. Tente de novo.'); }
-  const msg=`Oi! Sou ${name} e quero assinar o plano ${p?p.name:'-'} da ${BRAND}.\nAparelho: ${st.device}\nGosto de: ${st.interests.join(', ')||'-'}`;
-  // tudo39: o cliente já digitou nome + WhatsApp aqui — leva junto na URL
-  // para o cadastro no app já vir preenchido (antes ele digitava tudo de novo).
-  const link=appLink(p)+'&nome='+encodeURIComponent(name)+'&whatsapp='+encodeURIComponent(digits);
-  $('#doneName').textContent=name.split(' ')[0];
-  $('#doneApp').href=link;
-  $('#doneWa').href=waLink(msg);
-  go(4);
-  let n=3;
-  const tick=()=>{ const el=$('#doneCount'); if(!el) return; if(n<=0){ window.location.href=link; return; } el.textContent='Redirecionando para o app em '+n+'s...'; n--; setTimeout(tick,1000); };
-  tick();
-};
 go(0);
 </script>
 </body>

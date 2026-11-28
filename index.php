@@ -129,8 +129,8 @@ $total=array_sum($services); $save=max(0,($total-$minMonthly)*12); ?>
 <section id="quiz" class="pad" style="padding-left:20px;padding-right:20px">
   <div class="quiz card">
     <div id="qhead">
-      <div class="bars"><div></div><div></div><div></div></div>
-      <p class="label" style="color:var(--cyan)">Passo <span id="qn">1</span> de 3</p>
+      <div class="bars"><div></div><div></div><div></div><div></div></div>
+      <p class="label" style="color:var(--cyan)">Passo <span id="qn">1</span> de 4</p>
       <h2 class="step-title" id="qtitle"></h2>
     </div>
     <div data-step="0" class="opts">
@@ -152,6 +152,15 @@ $total=array_sum($services); $save=max(0,($total-$minMonthly)*12); ?>
         <button class="opt" data-int="Infantil"><i>🧸</i>Infantil</button>
       </div>
       <button class="btn btn-neon btn-xl" style="width:100%;margin-top:24px" id="toPlan">Ver meu plano →</button>
+    </div>
+    <div data-step="3" class="hidden" style="text-align:center">
+      <div class="card glow-m" style="background:var(--bg);padding:20px">
+        <p class="label" style="color:var(--magenta)">Seu plano ideal</p>
+        <p class="display" style="font-size:38px" id="recName"></p>
+        <p style="font-size:18px" id="recPrice"></p>
+      </div>
+      <button class="btn btn-neon btn-xl" style="width:100%;margin-top:24px" id="goApp">Criar minha conta e pagar →</button>
+      <p class="muted" style="margin-top:16px;font-size:14px"><a href="#planos" style="color:var(--cyan)">Ver todos os planos</a></p>
     </div>
     <button class="back hidden" id="back">← Voltar</button>
   </div>
@@ -213,9 +222,10 @@ $total=array_sum($services); $save=max(0,($total-$minMonthly)*12); ?>
 <script>
 const APP_URL = <?= json_encode($appUrl) ?>;
 const PLANS = <?= json_encode($plansJs) ?>;
-const TITLES = ['Onde você vai assistir?','Quantas pessoas vão usar?','O que você mais curte?'];
+const TITLES = ['Onde você vai assistir?','Quantas pessoas vão usar?','O que você mais curte?','Seu plano ideal'];
 const st = {step:0, device:'', people:'', n:1, interests:[]};
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+const fmt = n => n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 function plan(){ const s=[...PLANS].sort((a,b)=>a.price-b.price); return s.find(p=>p.highlight) || s[Math.floor(s.length/2)] || s[0]; }
 function appLink(p){ return APP_URL + '/login?plano=' + encodeURIComponent(p ? p.name : ''); }
 function go(n){
@@ -223,13 +233,15 @@ function go(n){
   $$('[data-step]').forEach(el=>el.classList.toggle('hidden', +el.dataset.step!==n));
   $('#back').classList.toggle('hidden', n===0);
   $('#qn').textContent=n+1; $('#qtitle').textContent=TITLES[n]; $$('.bars div').forEach((b,i)=>b.classList.toggle('on',i<=n));
+  if(n===3){ const p=plan(); if(p){ $('#recName').textContent=p.name+' · '+p.screens+(p.screens>1?' telas':' tela'); $('#recPrice').innerHTML='R$ '+fmt(p.price)+'<span class="muted">/'+p.period+'</span>'; } }
 }
 $$('[data-dev]').forEach(b=>b.onclick=()=>{ $$('[data-dev]').forEach(x=>x.classList.remove('on')); b.classList.add('on'); st.device=b.dataset.dev; go(1); });
 $$('[data-people]').forEach(b=>b.onclick=()=>{ $$('[data-people]').forEach(x=>x.classList.remove('on')); b.classList.add('on'); st.people=b.dataset.people; st.n=+b.dataset.n; go(2); });
 $$('[data-int]').forEach(b=>b.onclick=()=>{ const v=b.dataset.int; const i=st.interests.indexOf(v); i>=0?st.interests.splice(i,1):st.interests.push(v); b.classList.toggle('on'); });
-// Sem formulário no site: o cliente preenche tudo no app, uma só vez.
-// "Ver meu plano" vai direto para o cadastro no app com o plano escolhido.
-$('#toPlan').onclick=()=>{ window.location.href = appLink(plan()); };
+// Sem formulário no site: o quiz só mostra o plano ideal — o cliente
+// preenche tudo no app, uma só vez. "Criar minha conta" vai para o app.
+$('#toPlan').onclick=()=>go(3);
+$('#goApp').onclick=()=>{ window.location.href = appLink(plan()); };
 $('#back').onclick=()=>go(st.step-1);
 go(0);
 </script>

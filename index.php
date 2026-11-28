@@ -269,7 +269,9 @@ $('#leadForm').onsubmit=async e=>{
     if(!j.ok) throw new Error(j.error||'');
   }catch(x){ btn.disabled=false; btn.textContent='Assinar agora'; return fail(x.message||'Não foi possível enviar. Tente de novo.'); }
   const msg=`Oi! Sou ${name} e quero assinar o plano ${p?p.name:'-'} da ${BRAND}.\nAparelho: ${st.device}\nGosto de: ${st.interests.join(', ')||'-'}`;
-  const link=appLink(p);
+  // tudo39: o cliente já digitou nome + WhatsApp aqui — leva junto na URL
+  // para o cadastro no app já vir preenchido (antes ele digitava tudo de novo).
+  const link=appLink(p)+'&nome='+encodeURIComponent(name)+'&whatsapp='+encodeURIComponent(digits);
   $('#doneName').textContent=name.split(' ')[0];
   $('#doneApp').href=link;
   $('#doneWa').href=waLink(msg);

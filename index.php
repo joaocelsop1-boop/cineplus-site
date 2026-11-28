@@ -34,7 +34,12 @@ function monthly_equiv(float $price, string $period): float {
   }
   return $price;
 }
-$minMonthly = $minPlan ? monthly_equiv((float)$minPlan['price'], (string)($minPlan['period'] ?? '')) : 0;
+// Comparação "por mês": usa o plano MENSAL (R$ 25), não o equivalente
+// mensal do plano mais barato — o quinzenal (R$ 15/15 dias) virava
+// R$ 30/mês e divergia do R$ 25 do cartão do plano.
+$monthlyPlan = null;
+foreach ($plans as $p) { if (stripos((string)($p['name'] ?? ''), 'mensal') !== false) { $monthlyPlan = $p; break; } }
+$minMonthly = $monthlyPlan ? (float)$monthlyPlan['price'] : ($minPlan ? monthly_equiv((float)$minPlan['price'], (string)($minPlan['period'] ?? '')) : 0);
 ?>
 <!doctype html>
 <html lang="pt-BR">

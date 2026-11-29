@@ -53,7 +53,7 @@ $minMonthly = $monthlyPlan ? (float)$monthlyPlan['price'] : ($minPlan ? monthly_
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body>
 <div class="urgency"><span class="pulse">🔥</span> Assine hoje · Pague via Pix e comece a assistir</div>

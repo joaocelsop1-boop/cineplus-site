@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS site_settings (
   whatsapp VARCHAR(20) NOT NULL DEFAULT '5511999999999',
   app_url VARCHAR(255) NOT NULL DEFAULT '',
   headline VARCHAR(255) NOT NULL DEFAULT 'Tudo que você ama assistir. Num só lugar.',
-  subheadline VARCHAR(255) NOT NULL DEFAULT 'Canais ao vivo, futebol, filmes, séries e desenhos em qualquer tela.',
+  subheadline VARCHAR(255) NOT NULL DEFAULT 'Filmes, séries e desenhos em qualquer tela.',
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT IGNORE INTO site_settings (id) VALUES (1);
@@ -23,10 +23,11 @@ CREATE TABLE IF NOT EXISTS plans (
 -- Planos iguais aos do app CinePlus (NOFLIX), para o cliente não ver preço
 -- diferente no site e no app. Se mudar o preço no app, mude aqui também
 -- (ou no painel do site, em Planos e preços).
+-- Telas (decisão do usuário 2026-11-29): Anual 2 telas, Mensal 1, Quinzenal 1.
 INSERT INTO plans (name, screens, price, period, highlight, sort_order) VALUES
 ('Quinzenal', 1, 15.00, '15 dias', 0, 1),
 ('Mensal', 1, 25.00, '30 dias', 1, 2),
-('Anual', 1, 70.00, '12 meses', 0, 3);
+('Anual', 2, 70.00, '12 meses', 0, 3);
 
 CREATE TABLE IF NOT EXISTS leads (
   id INT AUTO_INCREMENT PRIMARY KEY,

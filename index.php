@@ -83,7 +83,7 @@ $save = max(0, ($total - $minMonthly) * 12);
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=3">
+<link rel="stylesheet" href="assets/style.css?v=4">
 <style>
   /* Ajustes responsivos e de hierarquia para complementar o style.css */
   .hero-proof {
@@ -322,7 +322,7 @@ $save = max(0, ($total - $minMonthly) * 12);
   <div class="quiz card">
     <div id="qhead">
       <div class="bars"><div></div><div></div><div></div><div></div></div>
-      <p class="label" style="color:var(--cyan)">Passo <span id="qn">1</span> de 4</p>
+      <p class="label" style="color:var(--cyan)">Passo <span id="qn">1</span> de 3</p>
       <h2 class="step-title" id="qtitle"></h2>
     </div>
 
@@ -597,6 +597,10 @@ function go(n) {
   $$('[data-step]').forEach(el => el.classList.toggle('hidden', +el.dataset.step !== n));
   $('#back').classList.toggle('hidden', n === 0);
   $('#qn').textContent = n + 1;
+  // tudo51: na tela de resultado (n === 3) não há "Passo 4" — esconde o
+  // rótulo "Passo X de 3" (sem isso leria "Passo 4 de 3").
+  const stepLabel = $('#qn').closest('p');
+  if (stepLabel) stepLabel.style.display = n === 3 ? 'none' : '';
   $('#qtitle').textContent = TITLES[n];
   $$('.bars div').forEach((b, i) => b.classList.toggle('on', i <= n));
 

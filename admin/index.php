@@ -68,8 +68,8 @@ admin_head('Painel — ' . ($s['brand_name'] ?? ''));
       <input type="hidden" name="csrf" value="<?= $t ?>"><input type="hidden" name="action" value="settings">
       <label>Nome da marca</label><input class="input" name="brand_name" value="<?= e($s['brand_name']) ?>" required>
       <label>WhatsApp (com DDI e DDD, ex: 5511999999999)</label><input class="input" name="whatsapp" value="<?= e($s['whatsapp']) ?>" required>
-      <label>URL do app (CinePlus) — para onde vai o botão "Assinar agora"</label><input class="input" name="app_url" value="<?= e($s['app_url'] ?? '') ?>" placeholder="https://cineplus.shop">
-      <p class="muted" style="font-size:13px;margin-top:4px">Deixe vazio para usar a URL do config.php. Troque para https://cineplus.shop quando o domínio estiver no ar.</p>
+      <label>URL do app (CinePlus) — para onde vai o botão "Assinar agora"</label><input class="input" name="app_url" value="<?= e($s['app_url'] ?? '') ?>" placeholder="https://cineplus.shop/app">
+      <p class="muted" style="font-size:13px;margin-top:4px">Deixe vazio para usar a URL do config.php. Use sempre com /app no final (ex.: https://cineplus.shop/app).</p>
       <label>Título principal</label><input class="input" name="headline" value="<?= e($s['headline']) ?>">
       <label>Subtítulo</label><input class="input" name="subheadline" value="<?= e($s['subheadline']) ?>">
       <button class="btn btn-neon" style="margin-top:16px">Salvar</button>
@@ -81,13 +81,13 @@ admin_head('Painel — ' . ($s['brand_name'] ?? ''));
       <form method="post" class="fld" style="border-top:1px solid var(--border);margin-top:14px;padding-top:6px">
         <input type="hidden" name="csrf" value="<?= $t ?>"><input type="hidden" name="id" value="<?= e($p['id']) ?>">
         <?php if (!$p['id']): ?><p class="label" style="color:var(--cyan);margin-top:10px">+ Novo plano</p><?php endif; ?>
-        <div class="grid" style="grid-template-columns:2fr 1fr 1fr 1fr;gap:8px">
+        <div class="grid" style="grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:8px">
           <div><label>Nome</label><input class="input" name="name" value="<?= e($p['name']) ?>" required></div>
           <div><label>Telas</label><input class="input" type="number" min="1" name="screens" value="<?= e($p['screens']) ?>"></div>
           <div><label>Preço R$</label><input class="input" name="price" value="<?= $p['price'] !== '' ? money($p['price']) : '' ?>" required></div>
+          <div><label>Período</label><input class="input" name="period" value="<?= e($p['period']) ?>" required></div>
           <div><label>Ordem</label><input class="input" type="number" name="sort_order" value="<?= e($p['sort_order']) ?>"></div>
         </div>
-        <input type="hidden" name="period" value="<?= e($p['period']) ?>">
         <div class="row" style="margin-top:10px">
           <label style="margin:0"><input type="checkbox" name="highlight" <?= $p['highlight'] ? 'checked' : '' ?>> Mais vendido</label>
           <div>

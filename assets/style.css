@@ -145,6 +145,7 @@ header.top{top:36px}
 .dev{transition:.2s}.dev:hover{border-color:var(--cyan);box-shadow:0 0 25px rgba(34,230,255,.3)}
 .sticky-m{display:none}
 @media(max-width:768px){
+ header.top{top:64px}
  .dev-grid{grid-template-columns:repeat(2,1fr)}
  .lift{transform:none}
  .poster{width:170px}

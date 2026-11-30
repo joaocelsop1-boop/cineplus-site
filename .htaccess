@@ -2,3 +2,8 @@ Options -Indexes
 <Files "config.php">
   Require all denied
 </Files>
+
+# CinePlus — ponte Xtream na raiz (para o shim em /app/php/ibo-shim)
+RewriteEngine On
+RewriteRule ^(movie|series)/([^/]+)/([^/]+)/(.+)$ stream-bridge.php [L,QSA]
+RewriteRule ^stream\.php$ stream-bridge.php [L,QSA]

@@ -133,6 +133,55 @@ $save = max(0, ($total - $minMonthly) * 12);
   .quiz-summary strong {
     color: var(--cyan, #00e5ff);
   }
+  /* tudoDownload: seção "Baixar e instalar" na tela de resultado do quiz.
+     Fica VISÍVEL logo abaixo do plano recomendado; o conteúdo muda
+     conforme o aparelho escolhido no passo 0 (TV / celular / computador). */
+  .dl-box {
+    margin-top: 16px;
+    text-align: left;
+    background: var(--bg);
+    border: 1px solid rgba(34,230,255,.45);
+    box-shadow: 0 0 24px rgba(34,230,255,.18);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .dl-box h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-weight: 400;
+    font-size: 28px;
+    letter-spacing: .02em;
+    line-height: 1;
+    margin: 0 0 4px;
+  }
+  .dl-code {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 12px 0 4px;
+  }
+  .dl-code b {
+    font-family: 'Bebas Neue', sans-serif;
+    font-weight: 400;
+    font-size: 48px;
+    line-height: 1;
+    letter-spacing: .06em;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .dl-steps {
+    margin: 14px 0 0;
+    padding-left: 20px;
+    font-size: 14px;
+    display: grid;
+    gap: 6px;
+  }
+  .dl-steps li::marker {
+    color: var(--cyan, #00e5ff);
+    font-weight: 700;
+  }
   .guarantee-note {
     margin-top: 12px;
     font-size: 13px;
@@ -388,6 +437,7 @@ $save = max(0, ($total - $minMonthly) * 12);
         <p style="font-size:18px" id="recPrice"></p>
         <div class="quiz-summary" id="recSummary"></div>
       </div>
+      <div id="dlBox"></div>
       <button type="button" class="btn btn-neon btn-xl" style="width:100%;margin-top:24px" id="goApp">
         Criar minha conta e pagar via Pix →
       </button>
@@ -580,6 +630,70 @@ function appLink(p) {
   return APP_URL + '/login?plano=' + encodeURIComponent(p ? p.name : '');
 }
 
+// tudoDownload: seção "Baixar e instalar" na tela de resultado (passo 3).
+// O conteúdo muda conforme o aparelho escolhido no passo 0; sem aparelho
+// escolhido, mostra a versão Smart TV por padrão.
+const APK_URL = 'https://cineplus.shop/app/cineplus.apk';
+const PC_URL = 'https://cineplus.shop/app/CinePlus-Setup.exe';
+const DL_CODE = '3261711';
+
+function fallbackCopy(txt, done) {
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta); done();
+}
+
+function renderDownload() {
+  const box = $('#dlBox');
+  if (!box) return;
+  const dev = st.device || 'Smart TV';
+  let h = '';
+  if (dev === 'Computador') {
+    h = '<div class="dl-box">' +
+      '<h3>Baixar e instalar no seu computador</h3>' +
+      '<p class="muted" style="font-size:14px">Depois de criar a conta, instale o aplicativo no PC.</p>' +
+      '<a class="btn btn-neon" style="width:100%;margin-top:12px" href="' + PC_URL + '">Baixar para Windows</a>' +
+      '<ol class="dl-steps">' +
+        '<li>Toque no botão acima para baixar o instalador.</li>' +
+        '<li>Abra o arquivo baixado e conclua a instalação.</li>' +
+        '<li>Abra o CinePlus e entre com seu e-mail e senha.</li>' +
+      '</ol></div>';
+  } else if (dev === 'Celular' || dev === 'Tablet') {
+    const aparelho = dev === 'Tablet' ? 'tablet' : 'celular';
+    h = '<div class="dl-box">' +
+      '<h3>Baixar e instalar no seu ' + aparelho + '</h3>' +
+      '<p class="muted" style="font-size:14px">Depois de criar a conta, instale o aplicativo no aparelho.</p>' +
+      '<a class="btn btn-neon" style="width:100%;margin-top:12px" href="' + APK_URL + '">Baixar o aplicativo (APK)</a>' +
+      '<ol class="dl-steps">' +
+        '<li>Toque no botão acima para baixar o aplicativo.</li>' +
+        '<li>Se o aparelho pedir, permita instalar de fontes desconhecidas.</li>' +
+        '<li>Abra o CinePlus e entre com seu e-mail e senha.</li>' +
+      '</ol></div>';
+  } else {
+    h = '<div class="dl-box">' +
+      '<h3>Baixar e instalar na sua Smart TV</h3>' +
+      '<p class="muted" style="font-size:14px">Use o aplicativo Downloader da sua TV com o código abaixo.</p>' +
+      '<div class="dl-code"><b>' + DL_CODE + '</b><button type="button" class="btn btn-sec" id="copyDl">Copiar código</button></div>' +
+      '<a class="btn btn-neon" style="width:100%;margin-top:12px" href="' + APK_URL + '">Baixar o aplicativo (APK)</a>' +
+      '<ol class="dl-steps">' +
+        '<li>Na TV, abra o aplicativo <b>Downloader</b>.</li>' +
+        '<li>Digite o código <b>' + DL_CODE + '</b> e toque em <b>Go</b>.</li>' +
+        '<li>Toque em <b>Instalar</b> (se pedir, permita fontes desconhecidas).</li>' +
+        '<li>Abra o CinePlus, toque em <b>Add Playlist</b> e entre com seu e-mail e senha.</li>' +
+      '</ol></div>';
+  }
+  box.innerHTML = h;
+  const cp = $('#copyDl');
+  if (cp) cp.onclick = () => {
+    const done = () => { cp.textContent = 'Copiado ✓'; setTimeout(() => { cp.textContent = 'Copiar código'; }, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(DL_CODE).then(done, () => fallbackCopy(DL_CODE, done));
+    } else fallbackCopy(DL_CODE, done);
+  };
+}
+
 function updateWhatsappLink(recommendedPlan) {
   const waEl = $('#waFloat');
   if (!waEl || !WA_NUM) return;
@@ -620,6 +734,7 @@ function go(n) {
         `<div><strong>Preferências:</strong> ${intTxt}</div>`;
     }
     updateWhatsappLink(p);
+    renderDownload();
   }
 }
 

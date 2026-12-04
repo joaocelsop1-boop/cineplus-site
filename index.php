@@ -610,6 +610,14 @@ const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const fmt = n => Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+// Plano Anual: para 2+ pessoas o resultado é sempre o Anual. Busca pelo
+// nome; se não achar, usa o de maior preço.
+function annualPlan() {
+  if (!PLANS || !PLANS.length) return null;
+  return PLANS.find(p => (p.name || '').toLowerCase() === 'anual')
+    || [...PLANS].sort((a, b) => b.price - a.price)[0];
+}
+
 function pickRecommendedPlan() {
   if (!PLANS || !PLANS.length) return null;
   const sorted = [...PLANS].sort((a, b) => a.price - b.price);
@@ -618,9 +626,9 @@ function pickRecommendedPlan() {
   const compatible = sorted.filter(p => (p.screens || 1) >= st.n);
   const pool = compatible.length ? compatible : sorted;
 
-  // Se o usuário escolheu família (3+) ou não restringiu a 1 tela, prioriza destaque compatível
+  // 2+ pessoas ("Eu e mais 1" / "Eu e mais 2"): sempre o plano Anual.
   if (st.n >= 2) {
-    return pool.find(p => p.highlight) || pool[0];
+    return annualPlan() || pool.find(p => p.highlight) || pool[0];
   }
   // Para 1 pessoa ("Só eu"), prioriza plano compatível mais econômico ou destaque de 1 tela
   return pool[0];
@@ -630,6 +638,11 @@ function pickRecommendedPlan() {
 // do quiz (passo 3) mostra esse plano em vez do recomendado pelo quiz.
 // Sem plano escolhido, cai no recomendado como antes.
 function chosenPlan() {
+  // 2+ pessoas: sempre o Anual, mesmo com um plano clicado em "Assinar agora".
+  if (st.n >= 2) {
+    const a = annualPlan();
+    if (a) return a;
+  }
   if (st.chosenPlan) {
     const p = PLANS.find(x => x.name === st.chosenPlan);
     if (p) return p;
@@ -647,6 +660,7 @@ function appLink(p) {
 const APK_URL = 'https://cineplus.shop/app/cineplus.apk';
 const PC_URL = 'https://cineplus.shop/app/CinePlus-Setup.exe';
 const DL_CODE = '3261711';
+const DNS = 'cineplus.shop';
 
 function fallbackCopy(txt, done) {
   const ta = document.createElement('textarea');
@@ -666,10 +680,13 @@ function renderDownload() {
       '<h3>Baixar e instalar no seu computador</h3>' +
       '<p class="muted" style="font-size:14px">Depois de criar a conta, instale o aplicativo no PC.</p>' +
       '<a class="btn btn-neon" style="width:100%;margin-top:12px" href="' + PC_URL + '">Baixar para Windows</a>' +
+      '<p class="muted" style="font-size:14px;margin-top:16px">Ao entrar no aplicativo, use este endereço (DNS):</p>' +
+      '<div class="dl-code"><b>' + DNS + '</b><button type="button" class="btn btn-sec" id="copyDns">Copiar DNS</button></div>' +
       '<ol class="dl-steps">' +
         '<li>Toque no botão acima para baixar o instalador.</li>' +
         '<li>Abra o arquivo baixado e conclua a instalação.</li>' +
-        '<li>Abra o CinePlus e entre com seu e-mail e senha.</li>' +
+        '<li>Abra o aplicativo e, no campo de endereço/portal, digite <b>' + DNS + '</b>.</li>' +
+        '<li>Entre com seu e-mail e senha.</li>' +
       '</ol></div>';
   } else if (dev === 'Celular' || dev === 'Tablet') {
     const aparelho = dev === 'Tablet' ? 'tablet' : 'celular';
@@ -702,6 +719,13 @@ function renderDownload() {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(DL_CODE).then(done, () => fallbackCopy(DL_CODE, done));
     } else fallbackCopy(DL_CODE, done);
+  };
+  const cd = $('#copyDns');
+  if (cd) cd.onclick = () => {
+    const done = () => { cd.textContent = 'Copiado ✓'; setTimeout(() => { cd.textContent = 'Copiar DNS'; }, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(DNS).then(done, () => fallbackCopy(DNS, done));
+    } else fallbackCopy(DNS, done);
   };
 }
 

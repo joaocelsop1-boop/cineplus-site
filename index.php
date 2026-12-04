@@ -477,7 +477,7 @@ $save = max(0, ($total - $minMonthly) * 12);
           <li><span class="chk">✓</span> <?= $screens ?> <?= $screens > 1 ? 'telas ativas ao mesmo tempo' : 'tela ativa' ?></li>
           <li><span class="chk">✓</span> <?= $p['highlight'] ? 'Qualidade até 4K e prioridade no suporte' : 'Qualidade HD / Full HD e suporte no WhatsApp' ?></li>
         </ul>
-        <a href="<?= e($appUrl . '/login?plano=' . rawurlencode($p['name'])) ?>" class="btn <?= $p['highlight'] ? 'btn-neon' : 'btn-sec' ?>" style="width:100%">
+        <a href="#quiz" data-plan="<?= e($p['name']) ?>" class="btn plan-cta <?= $p['highlight'] ? 'btn-neon' : 'btn-sec' ?>" style="width:100%">
           Assinar agora
         </a>
       </div>
@@ -605,7 +605,7 @@ const TITLES = [
   'Seu plano ideal'
 ];
 
-const st = { step: 0, device: '', people: '', n: 1, interests: [] };
+const st = { step: 0, device: '', people: '', n: 1, interests: [], chosenPlan: '' };
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const fmt = n => Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -624,6 +624,17 @@ function pickRecommendedPlan() {
   }
   // Para 1 pessoa ("Só eu"), prioriza plano compatível mais econômico ou destaque de 1 tela
   return pool[0];
+}
+
+// Plano escolhido no botão "Assinar agora" da seção de planos: o resultado
+// do quiz (passo 3) mostra esse plano em vez do recomendado pelo quiz.
+// Sem plano escolhido, cai no recomendado como antes.
+function chosenPlan() {
+  if (st.chosenPlan) {
+    const p = PLANS.find(x => x.name === st.chosenPlan);
+    if (p) return p;
+  }
+  return pickRecommendedPlan();
 }
 
 function appLink(p) {
@@ -719,7 +730,7 @@ function go(n) {
   $$('.bars div').forEach((b, i) => b.classList.toggle('on', i <= n));
 
   if (n === 3) {
-    const p = pickRecommendedPlan();
+    const p = chosenPlan();
     if (p) {
       const telasTxt = p.screens > 1 ? `${p.screens} telas` : '1 tela';
       $('#recName').textContent = `${p.name} · ${telasTxt}`;
@@ -767,8 +778,25 @@ $$('[data-int]').forEach(b => {
   };
 });
 
+// "Assinar agora" na seção de planos: leva ao quiz (passo 0) e guarda o
+// plano clicado — o resultado (passo 3) mostra esse plano, não o
+// recomendado, e o botão de Pix vai para o cadastro com esse plano.
+$$('.plan-cta').forEach(b => {
+  b.onclick = (ev) => {
+    ev.preventDefault();
+    st.chosenPlan = b.dataset.plan || '';
+    st.device = ''; st.people = ''; st.n = 1; st.interests = [];
+    $$('[data-dev]').forEach(x => x.classList.remove('on'));
+    $$('[data-people]').forEach(x => x.classList.remove('on'));
+    $$('[data-int]').forEach(x => x.classList.remove('on'));
+    go(0);
+    const qz = document.getElementById('quiz');
+    if (qz) qz.scrollIntoView({ behavior: 'smooth' });
+  };
+});
+
 $('#toPlan').onclick = () => go(3);
-$('#goApp').onclick = () => { window.location.href = appLink(pickRecommendedPlan()); };
+$('#goApp').onclick = () => { window.location.href = appLink(chosenPlan()); };
 $('#back').onclick = () => go(st.step - 1);
 
 go(0);

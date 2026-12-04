@@ -458,9 +458,13 @@ $save = max(0, ($total - $minMonthly) * 12);
     <h2 class="title">Planos</h2>
     <div class="grid g3" style="margin-top:40px">
       <?php foreach ($plans as $p): ?>
-      <?php
+        <?php
         $screens = max(1, (int)$p['screens']);
-        $yearlySavings = max(0, ($total - monthly_equiv((float)$p['price'], (string)$p['period'])) * 12);
+        /* Economize vs. o plano Mensal (base honesta): quanto o cliente
+           poupa por ano pagando este plano em vez do Mensal. Antes comparava
+           com a soma de 4 streamings (R$ 158,60/mês) e mostrava R$ 1,7 mil/ano
+           até no Mensal, que é a base e não economiza nada. */
+        $yearlySavings = max(0, ($minMonthly - monthly_equiv((float)$p['price'], (string)$p['period'])) * 12);
       ?>
       <div class="card plan <?= $p['highlight'] ? 'glow-m lift' : '' ?>">
         <?php if ($p['highlight']): ?><span class="badge">Mais vendido</span><?php endif; ?>
@@ -468,7 +472,7 @@ $save = max(0, ($total - $minMonthly) * 12);
         <p class="muted" style="font-size:14px">
           <?= $screens ?> <?= $screens > 1 ? 'telas simultâneas' : 'tela' ?>
         </p>
-        <span class="eco">Economize R$ <?= money($yearlySavings) ?>/ano</span>
+        <?php if ($yearlySavings > 0): ?><span class="eco">Economize R$ <?= money($yearlySavings) ?>/ano</span><?php endif; ?>
         <p class="price <?= $p['highlight'] ? 'neon' : '' ?> price-responsive" style="margin-top:12px">
           R$ <?= money($p['price']) ?><span>/<?= e($p['period']) ?></span>
         </p>
